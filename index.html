@@ -161,7 +161,6 @@ nav{align-items:center}
   <section id="rankingi">
     <div class="head"><div class="eyebrow" id="eRank">Tabele wszech czasów</div><h2>Rankingi</h2></div>
     <div class="grid2">
-      <div class="card"><h3 id="hElo">Ranking Elo · aktywni</h3><div class="tbl" id="tElo"></div><p class="note" id="nElo"></p></div>
       <div class="card"><h3>Najwierniejsi</h3><div class="tbl" id="tAtt"></div><p class="note" id="nAtt"></p></div>
       <div class="card"><h3>Serie zwycięstw</h3><div class="tbl" id="tWin"></div></div>
       <div class="card"><h3>Największe rywalizacje</h3><div class="tbl" id="tRiv"></div><p class="note">Pary, które grały ze sobą najczęściej. Bilans meczów.</p></div>
@@ -169,9 +168,8 @@ nav{align-items:center}
   </section>
 
   <section id="mecze">
-    <div class="head"><div class="eyebrow">Mecze do zapamiętania</div><h2>Thrillery i niespodzianki</h2></div>
+    <div class="head"><div class="eyebrow">Mecze do zapamiętania</div><h2>Thrillery</h2></div>
     <div class="card"><h3>Najbardziej wyrównane mecze</h3><div class="tbl" id="tClose"></div><p class="note">Najwięcej setów granych na przewagi, czyli z remisem na punkt przed końcem seta, potem najwięcej rozegranych punktów.</p></div>
-    <div class="card"><h3>Największe niespodzianki</h3><div class="tbl" id="tUps"></div><p class="note">Zwycięzca miał według Elo najwyżej kilkanaście procent szans. Elo w czołówce jest wysokie, bo liczy się z setek meczów, więc procenty są orientacyjne.</p></div>
   </section>
 
   <section id="styl">
@@ -204,7 +202,7 @@ nav{align-items:center}
 
   <footer>
     <div>Źródło: publiczne dane ligi w tournament.tools, pobrane <span id="genFull"></span>. Dostęp tylko dla uczestników ligi. Zawodnik jest obecny w kolejce, jeśli rozegrał w niej co najmniej jeden mecz z wynikiem.</div>
-    <div>Bilans z rywalami na karcie zawodnika obejmuje całą historię i pary z co najmniej 15 wspólnymi meczami. Elo w widoku sezonu to wartość na koniec tego sezonu.</div>
+    <div>Bilans z rywalami na karcie zawodnika obejmuje całą historię i pary z co najmniej 5 wspólnymi meczami.</div>
   </footer>
 </div>
 
@@ -275,7 +273,7 @@ function statGrid(items){return `<div class="pstats">${items.map(i=>`<div><b>${i
 function drawPlayerAll(p){
   const mp=p.mw+p.ml, se=p.se;
   let h=`<div><h3 style="font-size:1.7rem">${esc(p.n)}</h3><div class="sc">${D.SN[se[0].si]}${se.length>1?' – '+D.SN[se[se.length-1].si]:''} · ${se.length} ${odm(se.length,'sezon','sezony','sezonów')}</div></div>`;
-  h+=statGrid([[p.pres,`${odm(p.pres,'kolejka','kolejki','kolejek')} (z ${p.enr} ${p.enr===1?'zapisu':'zapisów'}, ${pl_(pct(p.pres,p.enr))}%)`],[`${p.mw}–${p.ml}`,`mecze (${pl_(pct(p.mw,mp))}% wygranych)`],[`${p.sw}–${p.sl}`,'sety'],[p.elo,`Elo teraz (szczyt ${p.em})`],[p.bw,'najdłuższa seria wygranych'],[pl_(pct(p.cbw,p.cbn))+'%','powrotów po przegranym 1. secie']]);
+  h+=statGrid([[p.pres,`${odm(p.pres,'kolejka','kolejki','kolejek')} (z ${p.enr} ${p.enr===1?'zapisu':'zapisów'}, ${pl_(pct(p.pres,p.enr))}%)`],[`${p.mw}–${p.ml}`,`mecze (${pl_(pct(p.mw,mp))}% wygranych)`],[`${p.sw}–${p.sl}`,'sety'],[p.bw,'najdłuższa seria wygranych'],[pl_(pct(p.cbw,p.cbn))+'%','powrotów po przegranym 1. secie']]);
   const W=640,Hh=200,L=30,R=26,T=12,B=28,iw=W-L-R,ih=Hh-T-B;
   const lvls=se.flatMap(s=>[s.best,s.end,s.start]),lmax=Math.max(...lvls,3),lmin=1;
   const n=se.length,x=i=>L+(n===1?iw/2:i*iw/(n-1)),y=v=>T+(v-lmin)/(lmax-lmin||1)*ih;
@@ -292,7 +290,7 @@ function drawPlayerAll(p){
 function drawPlayerSeason(r,si){
   const mp=r.mw+r.ml;
   let h=`<div><h3 style="font-size:1.7rem">${esc(r.n)}</h3><div class="sc">Sezon ${D.SN[si]} · grupa ${G(r.start)} → ${G(r.end)}, najwyżej ${G(r.best)}</div></div>`;
-  h+=statGrid([[`${r.pres}/${r.enr}`,`kolejek (${pl_(pct(r.pres,r.enr))}% obecności)`],[`${r.mw}–${r.ml}`,`mecze (${pl_(pct(r.mw,mp))}% wygranych)`],[`${r.sw}–${r.sl}`,'sety'],[r.elo,'Elo na koniec sezonu'],[r.bw,'najdłuższa seria wygranych'],[r.cbn?pl_(pct(r.cbw,r.cbn))+'%':'–',`powrotów (${r.cbw}/${r.cbn})`],[r.stn?pl_(pct(r.stw,r.stn))+'%':'–',`wygranych setów na przewagi (${r.stw}/${r.stn})`],[pl_(r.avg),'średnia grupa (A=1)']]);
+  h+=statGrid([[`${r.pres}/${r.enr}`,`kolejek (${pl_(pct(r.pres,r.enr))}% obecności)`],[`${r.mw}–${r.ml}`,`mecze (${pl_(pct(r.mw,mp))}% wygranych)`],[`${r.sw}–${r.sl}`,'sety'],[r.bw,'najdłuższa seria wygranych'],[r.cbn?pl_(pct(r.cbw,r.cbn))+'%':'–',`powrotów (${r.cbw}/${r.cbn})`],[r.stn?pl_(pct(r.stw,r.stn))+'%':'–',`wygranych setów na przewagi (${r.stw}/${r.stn})`],[pl_(r.avg),'średnia grupa (A=1)']]);
   if(r.i<P.length) h+=rivalsHtml(r.i);
   $('pcard').innerHTML=h;
 }
@@ -302,7 +300,7 @@ function setupSearch(list,draw,pref){
   $('names').innerHTML=list.slice().sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(p=>`<option value="${esc(p.n)}">`).join('');
   const me=window.OLS_ME&&list.find(p=>p.n===window.OLS_ME);
   let start=pref;try{start=start||localStorage.getItem('ols-player')}catch(e){}
-  const def=me||(start&&list.find(p=>p.n.toLowerCase()===start.toLowerCase()))||list.slice().sort((a,b)=>b.pres-a.pres||b.elo-a.elo)[0];
+  const def=me||(start&&list.find(p=>p.n.toLowerCase()===start.toLowerCase()))||list.slice().sort((a,b)=>b.pres-a.pres||(b.mw+b.ml)-(a.mw+a.ml))[0];
   $('q').value=def.n;draw(def);
 }
 function pick(){const v=$('q').value.trim().toLowerCase();if(!v)return;const p=curList.find(x=>x.n.toLowerCase()===v)||curList.find(x=>x.n.toLowerCase().includes(v));if(p){curDraw(p);try{localStorage.setItem('ols-player',p.n)}catch(e){}}}
@@ -322,17 +320,13 @@ function renderAll(){
   $('nMonth').textContent='Wszystkie sezony razem. Spadki w kwietniu i maju to święta, majówka i sezon wyjazdów.';
   $('hZaw').textContent='Ścieżka przez grupy';
   setupSearch(P,drawPlayerAll);
-  $('eRank').textContent='Tabele wszech czasów';$('hElo').textContent='Ranking Elo · aktywni';
-  const active=P.filter(p=>p.se.some(s=>s.si>=10)).sort((a,b)=>b.elo-a.elo);
-  $('tElo').innerHTML=list([['#','rank'],['Zawodnik'],['Elo','n'],['Mecze','n']],active.map((p,i)=>[i+1,esc(p.n),p.elo,`${p.mw}–${p.ml}`]));
-  $('nElo').textContent='Siła liczona z każdego meczu od 2015 roku. Aktywni, czyli grający w sezonie 2025/2026 lub 2026/2027.';
+  $('eRank').textContent='Tabele wszech czasów';
   const att=P.filter(p=>p.enr>=60).sort((a,b)=>b.pres/b.enr-a.pres/a.enr);
   $('tAtt').innerHTML=list([['#','rank'],['Zawodnik'],['Obecność','n'],['Seria','n']],att.map((p,i)=>[i+1,esc(p.n),`${pl_(pct(p.pres,p.enr))}% <span class="sc">${p.pres}/${p.enr}</span>`,p.ps]));
   $('nAtt').textContent='Obecność na kolejkach, do których zawodnik był zapisany (minimum 60 zapisów), oraz najdłuższa seria kolejek bez nieobecności.';
   streaks(P);
   $('tRiv').innerHTML=list([['Para'],['Mecze','n'],['Bilans','n']],D.rivals.map(r=>[`${esc(nm(r.a))} <span class="sc">vs</span> ${esc(nm(r.b))}`,r.x+r.y,`${r.x}–${r.y}`]));
   $('tClose').innerHTML=list([['Data'],['Grupa'],['Mecz'],['Sety']],D.cl.map(c=>[fd(c.d),`<span class="pill">${G(c.lvl)}</span>`,`${esc(nm(c.a))} <span class="mono">${c.res}</span> ${esc(nm(c.b))}`,`<span class="sc">${c.sc}</span>`]));
-  $('tUps').innerHTML=list([['Data'],['Grupa'],['Zwycięzca'],['Wynik','n'],['Rywal'],['Szansa','n']],D.ups.map(u=>{const s=u.s.split(':').map(Number).sort((a,b)=>b-a).join(':');return [fd(u.d),`<span class="pill">${G(u.lvl)}</span>`,`<span class="w">${esc(nm(u.w))}</span>`,`<span class="mono">${s}</span>`,esc(nm(u.l)),`<span class="pill r">${u.p}%</span>`]}));
   style(P,40,60,'Mecze wygrane po przegranym pierwszym secie. Minimum 40 takich meczów.','Skuteczność w setach granych na przewagi. Minimum 60 takich setów.','Najwięcej przegranych setów na przewagi w całej historii.');
   show('cFin',true);
   const fin=P.filter(p=>p.dn>=40&&p.s1n>=80).map(p=>({p,d:pct(p.dw,p.dn)-pct(p.s1w,p.s1n)})).sort((a,b)=>b.d-a.d);
@@ -368,9 +362,7 @@ function renderSeason(si){
   $('nMonth').textContent=`Średnia frekwencja kolejek w każdym miesiącu sezonu ${name}.`;
   $('hZaw').textContent=`Zawodnik w sezonie ${name}`;
   setupSearch(s.pl,r=>drawPlayerSeason(r,si));
-  $('eRank').textContent=`Sezon ${name}`;$('hElo').textContent='Ranking Elo · koniec sezonu';
-  $('tElo').innerHTML=list([['#','rank'],['Zawodnik'],['Elo','n'],['Mecze','n']],s.pl.slice().sort((a,b)=>b.elo-a.elo).map((p,i)=>[i+1,esc(p.n),p.elo,`${p.mw}–${p.ml}`]));
-  $('nElo').textContent='Elo po ostatnim meczu zawodnika w tym sezonie, liczone od 2015 roku.';
+  $('eRank').textContent=`Sezon ${name}`;
   const minE=Math.max(3,Math.round(meta.kol*0.6));
   const att=s.pl.filter(p=>p.enr>=minE).sort((a,b)=>b.pres/b.enr-a.pres/a.enr||b.pres-a.pres);
   $('tAtt').innerHTML=att.length?list([['#','rank'],['Zawodnik'],['Obecność','n'],['Mecze','n']],att.map((p,i)=>[i+1,esc(p.n),`${pl_(pct(p.pres,p.enr))}% <span class="sc">${p.pres}/${p.enr}</span>`,p.mw+p.ml])):empty('Za mało kolejek.');
@@ -378,7 +370,6 @@ function renderSeason(si){
   streaks(s.pl);
   $('tRiv').innerHTML=list([['Para'],['Mecze','n'],['Bilans','n']],s.riv.map(r=>[`${esc(NAME(r[0]))} <span class="sc">vs</span> ${esc(NAME(r[1]))}`,r[2]+r[3],`${r[2]}–${r[3]}`]));
   $('tClose').innerHTML=s.cl.length?list([['Data'],['Grupa'],['Mecz'],['Sety']],s.cl.map(c=>[fd6(c[0]),`<span class="pill">${G(c[1])}</span>`,`${esc(NAME(c[2]))} <span class="mono">${c[4]}</span> ${esc(NAME(c[3]))}`,`<span class="sc">${c[5]}</span>`])):empty('Brak meczów trzysetowych.');
-  $('tUps').innerHTML=s.up.length?list([['Data'],['Grupa'],['Zwycięzca'],['Wynik','n'],['Rywal'],['Szansa','n']],s.up.map(u=>[fd6(u[0]),`<span class="pill">${G(u[1])}</span>`,`<span class="w">${esc(NAME(u[2]))}</span>`,`<span class="mono">${u[4]}</span>`,esc(NAME(u[3])),`<span class="pill r">${u[5]}%</span>`])):empty('Brak wyraźnych niespodzianek.');
   const minCb=Math.max(4,Math.round(meta.kol*0.5)),minSt=Math.max(5,Math.round(meta.kol*0.6));
   style(s.pl,minCb,minSt,`Mecze wygrane po przegranym pierwszym secie. Minimum ${minCb} takich meczów.`,`Skuteczność w setach granych na przewagi. Minimum ${minSt} takich setów.`,`Najwięcej przegranych setów na przewagi w sezonie ${name}.`);
   show('cFin',false);
