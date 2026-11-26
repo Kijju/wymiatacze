@@ -75,7 +75,7 @@ function compute(raw, today) {
   }));
 
   const P = {};
-  const gp = id => P[id] || (P[id] = { id, n: NM(id), enr: 0, pres: 0, mw: 0, ml: 0, sw: 0, sl: 0, path: [], s1: [0, 0], dec: [0, 0], cb: [0, 0], st: [0, 0], elo: null, em: 0, cw: 0, cl: 0, bw: 0, bl: 0, ps: 0, pbest: 0, ever: false, se: {} });
+  const gp = id => P[id] || (P[id] = { id, n: NM(id), enr: 0, pres: 0, mw: 0, ml: 0, sw: 0, sl: 0, path: [], s1: [0, 0], dec: [0, 0], cb: [0, 0], st: [0, 0], cw: 0, cl: 0, bw: 0, bl: 0, ps: 0, pbest: 0, ever: false, se: {} });
   const SA = SN.map(() => ({ kol: 0, enr: 0, pres: 0, players: new Set(), pl: {}, riv: {}, lv: {}, ga: {}, lvx: {}, k: [] }));
   const matches = [];
 
@@ -88,7 +88,7 @@ function compute(raw, today) {
       g.pl.forEach(id => {
         const p = gp(id); p.enr++; sa.enr++; ke++;
         const ss = (p.se[k.si] ||= [0, 0]); ss[0]++;
-        const r = (sa.pl[id] ||= { enr: 0, pres: 0, mw: 0, ml: 0, sw: 0, sl: 0, bw: 0, bl: 0, cw: 0, cl: 0, cbw: 0, cbn: 0, stw: 0, stn: 0, L: [], elo: 0 });
+        const r = (sa.pl[id] ||= { enr: 0, pres: 0, mw: 0, ml: 0, sw: 0, sl: 0, bw: 0, bl: 0, cw: 0, cl: 0, cbw: 0, cbn: 0, stw: 0, stn: 0, L: [] });
         r.enr++;
         if (pres.has(id)) { p.pres++; ss[1]++; p.path.push([gi, g.lvl]); presentIds.add(id); r.pres++; r.L.push(g.lvl); gpres++; kp++; }
       });
@@ -102,18 +102,12 @@ function compute(raw, today) {
     presentIds.forEach(id => P[id].ever = true);
   });
 
-  // mecze: Elo, bilanse, sety
-  const H = {}, ups = [], close = [], lvAll = {};
+  // mecze: bilanse, sety
+  const H = {}, close = [], lvAll = {};
   matches.forEach(m => {
     const a = gp(m.a), b = gp(m.b), sa = SA[m.si];
-    if (a.elo === null) a.elo = 1700 - 40 * m.lvl;
-    if (b.elo === null) b.elo = 1700 - 40 * m.lvl;
-    const ea = 1 / (1 + 10 ** ((b.elo - a.elo) / 400)), aw = m.sa > m.sb ? 1 : 0, pw = aw ? ea : 1 - ea;
-    if (pw < 0.2) ups.push({ p: pw, w: aw ? m.a : m.b, l: aw ? m.b : m.a, we: Math.round(aw ? a.elo : b.elo), le: Math.round(aw ? b.elo : a.elo), d: m.k.date, si: m.si, s: Math.max(m.sa, m.sb) + ':' + Math.min(m.sa, m.sb), lvl: m.lvl });
-    const KF = m.gi < 30 ? 32 : 24; a.elo += KF * (aw - ea); b.elo -= KF * (aw - ea);
-    a.em = Math.max(a.em, a.elo); b.em = Math.max(b.em, b.elo);
+    const aw = m.sa > m.sb ? 1 : 0;
     const A = sa.pl[m.a], B = sa.pl[m.b];
-    if (A) A.elo = a.elo; if (B) B.elo = b.elo;
     [[a, A, aw, m.sa, m.sb], [b, B, 1 - aw, m.sb, m.sa]].forEach(([p, r, w, x, y]) => {
       for (const o of [p, r]) { if (!o) continue;
         if (w) { o.mw++; o.cw++; o.cl = 0; o.bw = Math.max(o.bw, o.cw); } else { o.ml++; o.cl++; o.cw = 0; o.bl = Math.max(o.bl, o.cl); }
@@ -152,7 +146,7 @@ function compute(raw, today) {
     const bySeason = {}; p.path.forEach(([g, l]) => (bySeason[K[g].si] ||= []).push(l));
     const se = SN.map((s, si) => { const e = p.se[si]; if (!e || !e[1]) return null; const L = bySeason[si] || [];
       return [si, e[0], e[1], L[0], Math.min(...L), L[L.length - 1], r1(L.reduce((x, y) => x + y, 0) / L.length)].join(':'); }).filter(Boolean).join(';');
-    return [p.n, p.enr, p.pres, p.mw, p.ml, p.sw, p.sl, Math.round(p.elo), Math.round(p.em), p.bw, p.bl, p.pbest, p.s1[0], p.s1[1], p.dec[0], p.dec[1], p.cb[0], p.cb[1], p.st[0], p.st[1], p.st[1] - p.st[0], se];
+    return [p.n, p.enr, p.pres, p.mw, p.ml, p.sw, p.sl, p.bw, p.bl, p.pbest, p.s1[0], p.s1[1], p.dec[0], p.dec[1], p.cb[0], p.cb[1], p.st[0], p.st[1], p.st[1] - p.st[0], se];
   });
   const h2h = Object.entries(H).filter(([k, v]) => v[0] + v[1] >= 5).map(([k, v]) => { const [a, b] = k.split('|'); return [a, b, v]; })
     .filter(([a, b]) => idx[a] !== undefined && idx[b] !== undefined && idx[a] < plist.length && idx[b] < plist.length)
@@ -213,24 +207,21 @@ function compute(raw, today) {
   const closeSort = (a, b) => b.nd - a.nd || b.tot - a.tot;
   const rivals = Object.entries(H).sort((a, b) => (b[1][0] + b[1][1]) - (a[1][0] + a[1][1])).slice(0, 50)
     .map(([k, v]) => { const [a, b] = k.split('|'); return { a: NM(a), b: NM(b), x: v[0], y: v[1] }; });
-  const upsAll = ups.slice().sort((a, b) => a.p - b.p).slice(0, 50)
-    .map(u => ({ w: NM(u.w), l: NM(u.l), p: Math.max(1, Math.round(100 * u.p)), we: u.we, le: u.le, d: u.d, s: u.s, lvl: u.lvl }));
   const clAll = close.slice().sort(closeSort).slice(0, 50).map(c => ({ a: NM(c.a), b: NM(c.b), d: c.d, lvl: c.lvl, sc: c.sc, res: c.res }));
 
   const S = SN.map((s, si) => { const a = SA[si];
     const rows = Object.entries(a.pl).filter(([id, r]) => r.pres > 0).map(([id, r]) => { const L = r.L; let ch = 0; for (let i = 1; i < L.length; i++) if (L[i] !== L[i - 1]) ch++;
-      return [IX(id), r.enr, r.pres, r.mw, r.ml, r.sw, r.sl, Math.round(r.elo || 0), r.bw, r.bl, r.cbw, r.cbn, r.stw, r.stn, L[0], Math.min(...L), L[L.length - 1], Math.round(10 * L.reduce((x, y) => x + y, 0) / L.length), ch].join(','); }).join(';');
+      return [IX(id), r.enr, r.pres, r.mw, r.ml, r.sw, r.sl, r.bw, r.bl, r.cbw, r.cbn, r.stw, r.stn, L[0], Math.min(...L), L[L.length - 1], Math.round(10 * L.reduce((x, y) => x + y, 0) / L.length), ch].join(','); }).join(';');
     const riv = Object.entries(a.riv).sort((x, y) => (y[1][0] + y[1][1]) - (x[1][0] + x[1][1])).slice(0, 30).map(([k, v]) => { const [p, q] = k.split('|'); return [IX(p), IX(q), v[0], v[1]]; });
     const cl = close.filter(c => c.si === si).sort(closeSort).slice(0, 30).map(c => [ymd6(c.d), c.lvl, IX(c.a), IX(c.b), c.res, c.sc]);
-    const up = ups.filter(u => u.si === si).sort((x, y) => x.p - y.p).slice(0, 30).map(u => [ymd6(u.d), u.lvl, IX(u.w), IX(u.l), u.s, Math.max(1, Math.round(100 * u.p))]);
     const lv = Object.entries(a.lvx).map(([l, v]) => [+l, v[0], pct(v[0] - v[1], v[0]), pct(v[3], v[2])]);
-    const o = { k: a.k.join(','), pl: rows, riv, cl, up, lv };
+    const o = { k: a.k.join(','), pl: rows, riv, cl, lv };
     if (tPer[si]) o.tm = Object.entries(tPer[si]).map(([l, x]) => trow(l, x));
     return o; });
 
   const D = { gen: today, SN, pl, h2h, mv: {}, bounce: { prom, bounce, stayUp }, climbs, winda, seasons, mon, levels,
     times: Object.entries(tAll).map(([l, o]) => { const t = trow(l, o); return { l: t[0], w: t[1], n: t[2], med: t[3], late: t[4], p90: t[5], first: t[6], dur: t[7], ms: t[8], lim: t[9] }; }),
-    rivals, ups: upsAll, cl: clAll,
+    rivals, cl: clAll,
     ga: Object.fromEntries(SA.map((a, si) => [si, Object.entries(a.ga).map(([l, r]) => [+l, ...r])])),
     lvx: Object.fromEntries(SA.map((a, si) => [si, a.lvx])) };
   return { OLS: D, OLS_S: { ex, S } };

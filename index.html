@@ -221,13 +221,13 @@ const fd=d=>{const [y,m,dd]=d.split('-');return dd+'.'+m+'.'+y};
 const fd6=d=>d.slice(4,6)+'.'+d.slice(2,4)+'.20'+d.slice(0,2);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const show=(id,on)=>{$(id).hidden=!on};
-const P=D.pl.map((p,i)=>({i,n:nm(p[0]),enr:p[1],pres:p[2],mw:p[3],ml:p[4],sw:p[5],sl:p[6],elo:p[7],em:p[8],bw:p[9],bl:p[10],ps:p[11],s1w:p[12],s1n:p[13],dw:p[14],dn:p[15],cbw:p[16],cbn:p[17],stw:p[18],stn:p[19],sL:p[20],
-  se:p[21].split(';').filter(Boolean).map(x=>{const a=x.split(':').map(Number);return {si:a[0],enr:a[1],pres:a[2],start:a[3],best:a[4],end:a[5],avg:a[6]}})}));
+const P=D.pl.map((p,i)=>({i,n:nm(p[0]),enr:p[1],pres:p[2],mw:p[3],ml:p[4],sw:p[5],sl:p[6],bw:p[7],bl:p[8],ps:p[9],s1w:p[10],s1n:p[11],dw:p[12],dn:p[13],cbw:p[14],cbn:p[15],stw:p[16],stn:p[17],sL:p[18],
+  se:p[19].split(';').filter(Boolean).map(x=>{const a=x.split(':').map(Number);return {si:a[0],enr:a[1],pres:a[2],start:a[3],best:a[4],end:a[5],avg:a[6]}})}));
 const NAME=i=>i<P.length?P[i].n:nm(SD.ex[i-P.length]||'?');
 const SS=SD.S.map((s,si)=>({
   k:s.k.split(',').map(x=>{const [d,a]=x.split(':');return {d,a:a===''?null:+a}}),
-  pl:s.pl.split(';').map(r=>{const a=r.split(',').map(Number);return {i:a[0],n:NAME(a[0]),enr:a[1],pres:a[2],mw:a[3],ml:a[4],sw:a[5],sl:a[6],elo:a[7],bw:a[8],bl:a[9],cbw:a[10],cbn:a[11],stw:a[12],stn:a[13],start:a[14],best:a[15],end:a[16],avg:a[17]/10,ch:a[18]}}),
-  riv:s.riv,cl:s.cl,up:s.up,lv:s.lv,tm:s.tm||null}));
+  pl:s.pl.split(';').map(r=>{const a=r.split(',').map(Number);return {i:a[0],n:NAME(a[0]),enr:a[1],pres:a[2],mw:a[3],ml:a[4],sw:a[5],sl:a[6],bw:a[7],bl:a[8],cbw:a[9],cbn:a[10],stw:a[11],stn:a[12],start:a[13],best:a[14],end:a[15],avg:a[16]/10,ch:a[17]}}),
+  riv:s.riv,cl:s.cl,lv:s.lv,tm:s.tm||null}));
 const table=(head,rows,hl,n=Infinity)=>'<table><thead><tr>'+head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')+'</tr></thead><tbody>'+rows.map((r,ri)=>`<tr class="${hl===ri?'hl':''}${ri>=n?' more':''}">`+r.map((c,j)=>`<td class="${head[j][1]||''}">${c}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
 // tabela z pierwszymi n wierszami i przyciskiem rozwijającym całą listę
 const list=(head,rows,n=10)=>rows.length<=n?table(head,rows):`<div class="mw">${table(head,rows,-1,n)}<button type="button" class="morebtn" aria-expanded="false" data-l="Pokaż całą listę (${rows.length})">Pokaż całą listę (${rows.length})</button></div>`;
